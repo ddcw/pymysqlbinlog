@@ -342,7 +342,11 @@ class row_event(event):
 						msize = self.read_uint(2)
 					else:
 						msize = self.read_uint(1)
-					data = self.read(msize).decode()
+					bdata = self.read(msize)
+					try:
+						data = bdata.decode()
+					except UnicodeDecodeError:
+						data = bdata.hex()
 				row.append(data)
 				if self.verbose >= 1:
 					self.debug(f"### @{coln+1}={data} /* STRING meta={mdata} is_null=0*/")
@@ -379,7 +383,11 @@ class row_event(event):
 				"""2:blob/text"""
 				"""1:tinyblob/tinytext"""
 				mdata = struct.unpack('<B',self._read_metadata(1))[0]
-				data = self.read(self.read_uint(mdata)).decode()
+				bdata = self.read(self.read_uint(mdata))
+				try:
+					data = bdata.decode()
+				except UnicodeDecodeError:
+					data = bdata.hex()
 				row.append(data)
 				if self.verbose >= 1:
 					self.debug(f"### @{coln+1}={data} /* BIG TYPE meta={mdata} is_null=0*/")
